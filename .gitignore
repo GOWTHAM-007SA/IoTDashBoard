@@ -1,0 +1,63 @@
+# ── Python ──────────────────────────────────────────────────────────────────
+# Compiled Python files (bytecode). Python creates these automatically.
+# We don't need to share them because Python regenerates them from .py files.
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+
+# ── Virtual Environment ──────────────────────────────────────────────────────
+# Your virtual environment folder. Every developer creates their own locally.
+# Sharing it would upload thousands of unnecessary files.
+venv/
+env/
+.venv/
+.env/
+
+# ── Database ─────────────────────────────────────────────────────────────────
+# SQLite database files. These contain live data and are regenerated on startup.
+# Don't commit data files — they'll be huge and cause merge conflicts.
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Environment Variables ─────────────────────────────────────────────────────
+# Secret keys, API tokens, passwords. NEVER commit these to GitHub!
+.env
+.env.local
+.env.production
+
+# ── Operating System Files ────────────────────────────────────────────────────
+# macOS metadata files (hidden files created automatically on Mac)
+.DS_Store
+.DS_Store?
+._*
+
+# Windows thumbnail cache
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ── IDE / Editor Files ────────────────────────────────────────────────────────
+# VS Code settings (some may be useful to share, but generally personal)
+.vscode/
+# PyCharm settings
+.idea/
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# ── Exports ───────────────────────────────────────────────────────────────────
+# Generated export files — these are created on demand, not source code
+exports/
+*.csv
+*.pdf
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Distribution / Build ─────────────────────────────────────────────────────
+dist/
+build/
+*.egg-info/

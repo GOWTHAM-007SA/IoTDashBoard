@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="About the IoT Sensor Monitoring Dashboard — architecture, technologies, and developer information.">
+    <title>ℹ️ About — IoT Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="navbar" role="banner">
+        <div class="navbar-brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <span class="brand-name">IoT Dashboard</span>
+                <span class="brand-subtitle">About This Project</span>
+            </div>
+        </div>
+        <nav class="navbar-nav">
+            <a href="/" class="nav-link" id="nav-dashboard">Dashboard</a>
+            <a href="/statistics" class="nav-link" id="nav-statistics">Statistics</a>
+            <a href="/about" class="nav-link active" id="nav-about">About</a>
+        </nav>
+        <div class="navbar-status"></div>
+    </header>
+
+    <main class="main-content about-main" role="main">
+
+        <!-- Hero -->
+        <section class="about-hero">
+            <div class="hero-content">
+                <div class="hero-badge">🎓 Portfolio Project</div>
+                <h1>IoT Sensor Monitoring Dashboard</h1>
+                <p class="hero-description">
+                    A full-stack web application that simulates, stores, and visualizes real-time
+                    IoT sensor data using modern web technologies. Built to demonstrate skills in
+                    backend development, database design, RESTful APIs, and interactive frontend development.
+                </p>
+                <div class="hero-tags">
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">Flask</span>
+                    <span class="tech-tag">SQLite</span>
+                    <span class="tech-tag">Chart.js</span>
+                    <span class="tech-tag">REST API</span>
+                    <span class="tech-tag">JavaScript</span>
+                    <span class="tech-tag">HTML5</span>
+                    <span class="tech-tag">CSS3</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Architecture -->
+        <section class="about-section">
+            <h2 class="section-title">🏗️ System Architecture</h2>
+            <div class="architecture-diagram">
+                <div class="arch-layer">
+                    <div class="arch-box sensor-box">
+                        <div class="arch-icon">📡</div>
+                        <strong>Sensor Simulator</strong>
+                        <small>sensor_simulator.py</small>
+                        <p>Generates realistic data using sine wave math and random noise to simulate temperature, humidity, light, and motion patterns across day/night cycles.</p>
+                    </div>
+                </div>
+                <div class="arch-arrow">↓ every 5 seconds</div>
+                <div class="arch-layer">
+                    <div class="arch-box backend-box">
+                        <div class="arch-icon">🐍</div>
+                        <strong>Flask Backend</strong>
+                        <small>main.py</small>
+                        <p>Python web server that handles HTTP requests, runs the sensor loop in a background thread, and serves REST API endpoints returning JSON data.</p>
+                    </div>
+                    <div class="arch-connector">⇄</div>
+                    <div class="arch-box db-box">
+                        <div class="arch-icon">🗄️</div>
+                        <strong>SQLite Database</strong>
+                        <small>database.py / iot_dashboard.db</small>
+                        <p>Lightweight file-based database storing all sensor readings and alert logs. No server required — everything lives in one .db file.</p>
+                    </div>
+                </div>
+                <div class="arch-arrow">↓ REST API (JSON)</div>
+                <div class="arch-layer">
+                    <div class="arch-box frontend-box">
+                        <div class="arch-icon">🖥️</div>
+                        <strong>Frontend Dashboard</strong>
+                        <small>index.html + style.css + dashboard.js</small>
+                        <p>Browser-based UI that fetches live data using JavaScript's fetch() API. Chart.js renders beautiful interactive graphs that update automatically.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="about-section">
+            <h2 class="section-title">✨ Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Real-Time Updates</h3>
+                    <p>Sensor cards refresh every 5 seconds. Graphs update every 10 seconds. No page reload needed.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📈</div>
+                    <h3>Interactive Charts</h3>
+                    <p>Three live Chart.js line graphs with hover tooltips, smooth animations, and configurable history window.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚠️</div>
+                    <h3>Smart Alerts</h3>
+                    <p>Automatic threshold monitoring for all sensors. Visual and logged alerts when values cross danger limits.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📤</div>
+                    <h3>Data Export</h3>
+                    <p>Download all historical data as CSV (Excel-compatible) or a formatted PDF report with statistics.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌙</div>
+                    <h3>Day/Night Simulation</h3>
+                    <p>Sensor data follows realistic patterns — temperature peaks at noon, light follows sunrise/sunset schedules.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>Responsive Design</h3>
+                    <p>Works on desktop, tablet, and mobile. CSS Grid and Flexbox ensure proper layout on all screen sizes.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- API Docs -->
+        <section class="about-section">
+            <h2 class="section-title">🔌 API Reference</h2>
+            <div class="api-docs">
+                <div class="api-endpoint">
+                    <div class="api-method get">GET</div>
+                    <code class="api-url">/api/current</code>
+                    <p class="api-desc">Returns the most recent sensor reading as JSON.</p>
+                </div>
+                <div class="api-endpoint">
+                    <div class="api-method get">GET</div>
+                    <code class="api-url">/api/history?limit=100</code>
+                    <p class="api-desc">Returns last N readings formatted for Chart.js (labels + datasets).</p>
+                </div>
+                <div class="api-endpoint">
+                    <div class="api-method get">GET</div>
+                    <code class="api-url">/api/stats</code>
+                    <p class="api-desc">Returns min/max/average statistics for all sensors.</p>
+                </div>
+                <div class="api-endpoint">
+                    <div class="api-method get">GET</div>
+                    <code class="api-url">/api/alerts?limit=20</code>
+                    <p class="api-desc">Returns the most recent threshold breach alerts.</p>
+                </div>
+                <div class="api-endpoint">
+                    <div class="api-method get">GET</div>
+                    <code class="api-url">/api/export/csv</code>
+                    <p class="api-desc">Downloads all sensor data as a timestamped CSV file.</p>
+                </div>
+                <div class="api-endpoint">
+                    <div class="api-method get">GET</div>
+                    <code class="api-url">/api/export/pdf</code>
+                    <p class="api-desc">Downloads a formatted PDF report with statistics and recent readings.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills Demonstrated -->
+        <section class="about-section">
+            <h2 class="section-title">🎯 Skills Demonstrated</h2>
+            <div class="skills-grid">
+                <div class="skill-category">
+                    <h3>🐍 Python / Backend</h3>
+                    <ul>
+                        <li>Flask web framework & routing</li>
+                        <li>RESTful API design (JSON responses)</li>
+                        <li>Multithreading (background sensor loop)</li>
+                        <li>Error handling & logging</li>
+                        <li>PEP 8 code style</li>
+                    </ul>
+                </div>
+                <div class="skill-category">
+                    <h3>🗄️ Database</h3>
+                    <ul>
+                        <li>SQLite database design</li>
+                        <li>SQL (CREATE, INSERT, SELECT, DELETE)</li>
+                        <li>Aggregate functions (MIN, MAX, AVG)</li>
+                        <li>Database indexing for performance</li>
+                        <li>Parameterized queries (SQL injection prevention)</li>
+                    </ul>
+                </div>
+                <div class="skill-category">
+                    <h3>🌐 Frontend</h3>
+                    <ul>
+                        <li>HTML5 semantic markup</li>
+                        <li>CSS Grid & Flexbox layouts</li>
+                        <li>CSS animations & transitions</li>
+                        <li>JavaScript async/await & fetch()</li>
+                        <li>Chart.js data visualization</li>
+                    </ul>
+                </div>
+                <div class="skill-category">
+                    <h3>🛠️ Software Engineering</h3>
+                    <ul>
+                        <li>Separation of concerns (MVC pattern)</li>
+                        <li>Git version control</li>
+                        <li>Virtual environment management</li>
+                        <li>Documentation (README, docstrings)</li>
+                        <li>Project organization</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Call to Action -->
+        <section class="about-cta">
+            <h2>Ready to Explore?</h2>
+            <p>Head back to the dashboard to see live sensor data in action.</p>
+            <a href="/" class="cta-button">View Dashboard →</a>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-left">
+                <strong>🌐 IoT Sensor Dashboard</strong>
+                <span>  Built with Flask + SQLite + Chart.js</span>
+            </div>
+            <div class="footer-right">
+                <span>2nd Year ECE Portfolio Project</span>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

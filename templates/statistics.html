@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Detailed statistics and analysis of IoT sensor data — temperature, humidity, light, and motion trends.">
+    <title>📊 Statistics — IoT Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="navbar" role="banner">
+        <div class="navbar-brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <span class="brand-name">IoT Dashboard</span>
+                <span class="brand-subtitle">Statistics &amp; Analysis</span>
+            </div>
+        </div>
+        <nav class="navbar-nav">
+            <a href="/" class="nav-link" id="nav-dashboard">Dashboard</a>
+            <a href="/statistics" class="nav-link active" id="nav-statistics">Statistics</a>
+            <a href="/about" class="nav-link" id="nav-about">About</a>
+        </nav>
+        <div class="navbar-status">
+            <div class="status-indicator" id="status-indicator">
+                <div class="status-dot"></div>
+                <span class="status-text" id="status-text">Loading...</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content" role="main">
+
+        <section class="page-header">
+            <div class="page-header-content">
+                <h1>📊 Statistics &amp; Analysis</h1>
+                <p class="page-subtitle">Comprehensive statistical overview of all sensor data collected</p>
+            </div>
+            <div class="page-header-meta">
+                <div class="last-update">
+                    Last update: <span id="last-update-time">—</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── STATS CARDS ── -->
+        <section class="stats-full-grid" aria-label="Full sensor statistics">
+
+            <!-- Temperature Stats -->
+            <div class="full-stat-card temperature-stat" id="stat-card-temp">
+                <div class="stat-card-header">
+                    <span class="stat-icon">🌡️</span>
+                    <div>
+                        <h2 class="stat-sensor-name">Temperature</h2>
+                        <span class="stat-sensor-unit">Degrees Celsius (°C)</span>
+                    </div>
+                </div>
+                <div class="stat-values-row">
+                    <div class="stat-value-block">
+                        <div class="stat-number" id="temp-stat-min">—</div>
+                        <div class="stat-label">Minimum</div>
+                    </div>
+                    <div class="stat-value-block stat-avg-block">
+                        <div class="stat-number stat-avg" id="temp-stat-avg">—</div>
+                        <div class="stat-label">Average</div>
+                    </div>
+                    <div class="stat-value-block">
+                        <div class="stat-number" id="temp-stat-max">—</div>
+                        <div class="stat-label">Maximum</div>
+                    </div>
+                </div>
+                <!-- Gauge bar: shows where average sits between min and max -->
+                <div class="gauge-bar-container">
+                    <div class="gauge-bar">
+                        <div class="gauge-fill" id="temp-gauge" style="width:50%"></div>
+                    </div>
+                    <div class="gauge-labels">
+                        <span>Min</span><span>Avg position</span><span>Max</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Humidity Stats -->
+            <div class="full-stat-card humidity-stat" id="stat-card-hum">
+                <div class="stat-card-header">
+                    <span class="stat-icon">💧</span>
+                    <div>
+                        <h2 class="stat-sensor-name">Humidity</h2>
+                        <span class="stat-sensor-unit">Relative Humidity (%)</span>
+                    </div>
+                </div>
+                <div class="stat-values-row">
+                    <div class="stat-value-block">
+                        <div class="stat-number" id="hum-stat-min">—</div>
+                        <div class="stat-label">Minimum</div>
+                    </div>
+                    <div class="stat-value-block stat-avg-block">
+                        <div class="stat-number stat-avg" id="hum-stat-avg">—</div>
+                        <div class="stat-label">Average</div>
+                    </div>
+                    <div class="stat-value-block">
+                        <div class="stat-number" id="hum-stat-max">—</div>
+                        <div class="stat-label">Maximum</div>
+                    </div>
+                </div>
+                <div class="gauge-bar-container">
+                    <div class="gauge-bar">
+                        <div class="gauge-fill gauge-blue" id="hum-gauge" style="width:50%"></div>
+                    </div>
+                    <div class="gauge-labels">
+                        <span>Min</span><span>Avg position</span><span>Max</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Light Stats -->
+            <div class="full-stat-card light-stat" id="stat-card-light">
+                <div class="stat-card-header">
+                    <span class="stat-icon">💡</span>
+                    <div>
+                        <h2 class="stat-sensor-name">Light</h2>
+                        <span class="stat-sensor-unit">Illuminance (lux)</span>
+                    </div>
+                </div>
+                <div class="stat-values-row">
+                    <div class="stat-value-block">
+                        <div class="stat-number" id="light-stat-min">—</div>
+                        <div class="stat-label">Minimum</div>
+                    </div>
+                    <div class="stat-value-block stat-avg-block">
+                        <div class="stat-number stat-avg" id="light-stat-avg">—</div>
+                        <div class="stat-label">Average</div>
+                    </div>
+                    <div class="stat-value-block">
+                        <div class="stat-number" id="light-stat-max">—</div>
+                        <div class="stat-label">Maximum</div>
+                    </div>
+                </div>
+                <div class="gauge-bar-container">
+                    <div class="gauge-bar">
+                        <div class="gauge-fill gauge-yellow" id="light-gauge" style="width:50%"></div>
+                    </div>
+                    <div class="gauge-labels">
+                        <span>Min</span><span>Avg position</span><span>Max</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Motion / Summary Stats -->
+            <div class="full-stat-card motion-stat" id="stat-card-motion">
+                <div class="stat-card-header">
+                    <span class="stat-icon">🏃</span>
+                    <div>
+                        <h2 class="stat-sensor-name">Activity Summary</h2>
+                        <span class="stat-sensor-unit">System-wide statistics</span>
+                    </div>
+                </div>
+                <div class="stat-values-row">
+                    <div class="stat-value-block">
+                        <div class="stat-number" id="total-readings">—</div>
+                        <div class="stat-label">Total Records</div>
+                    </div>
+                    <div class="stat-value-block">
+                        <div class="stat-number" id="motion-events">—</div>
+                        <div class="stat-label">Motion Events</div>
+                    </div>
+                    <div class="stat-value-block">
+                        <div class="stat-number" id="motion-pct">—</div>
+                        <div class="stat-label">Detection Rate</div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ── COMBINED CHART ── -->
+        <section class="charts-section">
+            <div class="section-header">
+                <h2 class="section-title">📈 Multi-Sensor Overview</h2>
+                <div class="chart-controls">
+                    <label for="stats-history-limit" class="control-label">Show last:</label>
+                    <select id="stats-history-limit" class="control-select" onchange="updateStatsChart()">
+                        <option value="20">20 readings</option>
+                        <option value="50" selected>50 readings</option>
+                        <option value="100">100 readings</option>
+                    </select>
+                </div>
+            </div>
+            <div class="charts-grid charts-grid-full">
+                <div class="chart-card chart-card-full">
+                    <div class="chart-card-header">
+                        <span class="chart-card-title">All Sensors — Combined View</span>
+                    </div>
+                    <div class="chart-wrapper chart-wrapper-tall">
+                        <canvas id="combinedChart" aria-label="Combined sensor history"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── ALERTS TABLE ── -->
+        <section class="alerts-full-section">
+            <div class="section-header">
+                <h2 class="section-title">⚠️ Alert History</h2>
+                <span class="alert-count-badge" id="alert-count-badge">Loading...</span>
+            </div>
+            <div class="alerts-table-container">
+                <table class="alerts-table" id="alerts-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Sensor</th>
+                            <th>Value</th>
+                            <th>Threshold</th>
+                            <th>Direction</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alerts-table-body">
+                        <tr><td colspan="6" class="table-loading">Loading alerts...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-left">
+                <strong>🌐 IoT Sensor Dashboard</strong>
+                <span>  Built with Flask + SQLite + Chart.js</span>
+            </div>
+            <div class="footer-right">
+                <span>System time: <strong id="footer-time">—</strong></span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/statistics.js') }}"></script>
+    <script>
+        // Initialize the statistics page
+        document.addEventListener("DOMContentLoaded", () => {
+            initStatisticsPage();
+        });
+    </script>
+
+</body>
+</html>

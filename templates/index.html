@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<!--
+  index.html — Main IoT Dashboard Page
+  =====================================
+  This is the main HTML file that the browser loads first.
+  It defines the STRUCTURE (skeleton) of the page.
+  CSS (style.css) makes it look good.
+  JavaScript (dashboard.js) makes it interactive and live-updating.
+
+  WHAT IS JINJA2?
+    Flask uses a template engine called Jinja2.
+    It lets you embed Python variables inside HTML.
+    When Flask renders this template, it replaces template tags with real values.
+    Example: the reading_count variable becomes the actual number like "142"
+-->
+<html lang="en">
+<head>
+    <!-- ── Character encoding: supports all international characters ── -->
+    <meta charset="UTF-8">
+    <!-- ── Responsive design: page fits any screen width ── -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- ── SEO Meta Tags ── -->
+    <meta name="description" content="Real-time IoT Sensor Monitoring Dashboard - Track temperature, humidity, light, and motion sensors with live graphs and data export.">
+    <meta name="author" content="IoT Dashboard Project">
+    <meta name="keywords" content="IoT, sensor, dashboard, temperature, humidity, light, motion, monitoring">
+
+    <title>🌐 IoT Sensor Dashboard</title>
+
+    <!-- ── Google Fonts: Inter for modern, professional typography ── -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- ── Chart.js CDN: The library that draws our graphs ── -->
+    <!-- CDN = Content Delivery Network. Instead of downloading and hosting
+         Chart.js ourselves, we link to it from a fast global server. -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+    <!-- ── Our custom CSS ── -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!--
+      url_for('static', filename='css/style.css') is Jinja2 syntax.
+      It generates the correct URL path to our CSS file.
+      Result: /static/css/style.css
+    -->
+</head>
+
+<body>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         HEADER / NAVIGATION BAR
+    ══════════════════════════════════════════════════════════════ -->
+    <header class="navbar" role="banner">
+        <div class="navbar-brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <span class="brand-name">IoT Dashboard</span>
+                <span class="brand-subtitle">Sensor Monitoring System</span>
+            </div>
+        </div>
+
+        <nav class="navbar-nav" role="navigation" aria-label="Main navigation">
+            <a href="/" class="nav-link active" id="nav-dashboard">Dashboard</a>
+            <a href="/statistics" class="nav-link" id="nav-statistics">Statistics</a>
+            <a href="/about" class="nav-link" id="nav-about">About</a>
+        </nav>
+
+        <div class="navbar-status">
+            <!-- Live indicator dot — pulses to show dashboard is active -->
+            <div class="status-indicator" id="status-indicator" aria-label="Connection status">
+                <div class="status-dot"></div>
+                <span class="status-text" id="status-text">Connecting...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         MAIN CONTENT
+    ══════════════════════════════════════════════════════════════ -->
+    <main class="main-content" role="main">
+
+        <!-- ── Page Header ── -->
+        <section class="page-header" aria-labelledby="page-title">
+            <div class="page-header-content">
+                <h1 id="page-title">Real-Time Sensor Monitor</h1>
+                <p class="page-subtitle">
+                    Live data from simulated IoT sensors — updates every 5 seconds
+                </p>
+            </div>
+            <div class="page-header-meta">
+                <div class="reading-count">
+                    <span id="reading-count">{{ reading_count }}</span>
+                    <small>readings stored</small>
+                </div>
+                <div class="last-update">
+                    Last update: <span id="last-update-time">—</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── SENSOR CARDS GRID ──────────────────────────────── -->
+        <!--
+          These 4 cards show the CURRENT live values.
+          JavaScript updates the numbers inside every 5 seconds.
+          Each card has:
+            - Icon
+            - Sensor name
+            - Current value (the big number)
+            - Unit and status
+            - A colored "alert" border that activates on threshold breach
+        -->
+        <section class="cards-grid" aria-label="Current sensor readings">
+
+            <!-- Temperature Card -->
+            <article class="sensor-card" id="card-temperature" aria-labelledby="temp-label">
+                <div class="card-header">
+                    <div class="card-icon temperature-icon" aria-hidden="true">🌡️</div>
+                    <div class="card-label">
+                        <span id="temp-label" class="sensor-name">Temperature</span>
+                        <span class="sensor-unit">Celsius (°C)</span>
+                    </div>
+                    <div class="card-badge" id="temp-badge">LIVE</div>
+                </div>
+                <div class="card-body">
+                    <div class="sensor-value" id="temp-value" aria-live="polite">--</div>
+                    <div class="sensor-detail">
+                        <span class="detail-label">Status:</span>
+                        <span class="detail-value" id="temp-status">Loading...</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="mini-trend" id="temp-trend">
+                        <span class="trend-arrow" id="temp-arrow">→</span>
+                        <span class="trend-text" id="temp-trend-text">Stable</span>
+                    </div>
+                    <div class="card-alert-badge" id="temp-alert" style="display:none">⚠️ Alert</div>
+                </div>
+                <!-- Decorative gradient bar at bottom — changes color on alert -->
+                <div class="card-accent" id="temp-accent"></div>
+            </article>
+
+            <!-- Humidity Card -->
+            <article class="sensor-card" id="card-humidity" aria-labelledby="hum-label">
+                <div class="card-header">
+                    <div class="card-icon humidity-icon" aria-hidden="true">💧</div>
+                    <div class="card-label">
+                        <span id="hum-label" class="sensor-name">Humidity</span>
+                        <span class="sensor-unit">Relative (%)</span>
+                    </div>
+                    <div class="card-badge" id="hum-badge">LIVE</div>
+                </div>
+                <div class="card-body">
+                    <div class="sensor-value" id="hum-value" aria-live="polite">--</div>
+                    <div class="sensor-detail">
+                        <span class="detail-label">Status:</span>
+                        <span class="detail-value" id="hum-status">Loading...</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="mini-trend" id="hum-trend">
+                        <span class="trend-arrow" id="hum-arrow">→</span>
+                        <span class="trend-text" id="hum-trend-text">Stable</span>
+                    </div>
+                    <div class="card-alert-badge" id="hum-alert" style="display:none">⚠️ Alert</div>
+                </div>
+                <div class="card-accent" id="hum-accent"></div>
+            </article>
+
+            <!-- Light Card -->
+            <article class="sensor-card" id="card-light" aria-labelledby="light-label">
+                <div class="card-header">
+                    <div class="card-icon light-icon" aria-hidden="true">💡</div>
+                    <div class="card-label">
+                        <span id="light-label" class="sensor-name">Light</span>
+                        <span class="sensor-unit">Intensity (lux)</span>
+                    </div>
+                    <div class="card-badge" id="light-badge">LIVE</div>
+                </div>
+                <div class="card-body">
+                    <div class="sensor-value" id="light-value" aria-live="polite">--</div>
+                    <div class="sensor-detail">
+                        <span class="detail-label">Status:</span>
+                        <span class="detail-value" id="light-status">Loading...</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="mini-trend" id="light-trend">
+                        <span class="trend-arrow" id="light-arrow">→</span>
+                        <span class="trend-text" id="light-trend-text">Stable</span>
+                    </div>
+                    <div class="card-alert-badge" id="light-alert" style="display:none">⚠️ Alert</div>
+                </div>
+                <div class="card-accent" id="light-accent"></div>
+            </article>
+
+            <!-- Motion Card -->
+            <article class="sensor-card" id="card-motion" aria-labelledby="motion-label">
+                <div class="card-header">
+                    <div class="card-icon motion-icon" aria-hidden="true">🏃</div>
+                    <div class="card-label">
+                        <span id="motion-label" class="sensor-name">Motion</span>
+                        <span class="sensor-unit">PIR Sensor</span>
+                    </div>
+                    <div class="card-badge" id="motion-badge">LIVE</div>
+                </div>
+                <div class="card-body">
+                    <div class="sensor-value motion-value" id="motion-value" aria-live="polite">--</div>
+                    <div class="sensor-detail">
+                        <span class="detail-label">Detection:</span>
+                        <span class="detail-value" id="motion-status">Loading...</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="mini-trend">
+                        <span class="trend-text" id="motion-events-text">Counting events...</span>
+                    </div>
+                </div>
+                <div class="card-accent" id="motion-accent"></div>
+            </article>
+
+        </section>
+
+        <!-- ── CHARTS SECTION ────────────────────────────────────── -->
+        <section class="charts-section" aria-label="Historical sensor graphs">
+            <div class="section-header">
+                <h2 class="section-title">📈 Historical Data</h2>
+                <div class="chart-controls">
+                    <label for="history-limit" class="control-label">Show last:</label>
+                    <select id="history-limit" class="control-select" onchange="updateHistoryLimit()">
+                        <option value="20">20 readings</option>
+                        <option value="50" selected>50 readings</option>
+                        <option value="100">100 readings</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+
+                <!-- Temperature Chart -->
+                <div class="chart-card" id="chart-card-temp">
+                    <div class="chart-card-header">
+                        <span class="chart-card-title">🌡️ Temperature (°C)</span>
+                        <span class="chart-card-range" id="temp-range">—</span>
+                    </div>
+                    <!-- The canvas element is where Chart.js draws the graph -->
+                    <div class="chart-wrapper">
+                        <canvas id="tempChart" aria-label="Temperature history graph" role="img"></canvas>
+                    </div>
+                </div>
+
+                <!-- Humidity Chart -->
+                <div class="chart-card" id="chart-card-hum">
+                    <div class="chart-card-header">
+                        <span class="chart-card-title">💧 Humidity (%)</span>
+                        <span class="chart-card-range" id="hum-range">—</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="humChart" aria-label="Humidity history graph" role="img"></canvas>
+                    </div>
+                </div>
+
+                <!-- Light Chart -->
+                <div class="chart-card" id="chart-card-light">
+                    <div class="chart-card-header">
+                        <span class="chart-card-title">💡 Light (lux)</span>
+                        <span class="chart-card-range" id="light-range">—</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="lightChart" aria-label="Light intensity history graph" role="img"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ── ALERTS + STATS ROW ────────────────────────────────── -->
+        <section class="bottom-grid" aria-label="Alerts and statistics">
+
+            <!-- Alert Feed -->
+            <div class="alerts-panel">
+                <div class="section-header">
+                    <h2 class="section-title">⚠️ Alert Log</h2>
+                    <span class="alert-count-badge" id="alert-count-badge">0 alerts</span>
+                </div>
+                <div class="alerts-list" id="alerts-list" aria-live="polite" aria-atomic="false">
+                    <div class="alert-empty">No alerts yet — all sensors within normal range.</div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="stats-panel">
+                <div class="section-header">
+                    <h2 class="section-title">📊 Quick Stats</h2>
+                    <a href="/statistics" class="view-all-link">View All →</a>
+                </div>
+                <div class="stats-grid" id="stats-grid">
+                    <!-- Stats are injected by JavaScript -->
+                    <div class="stat-loading">Loading statistics...</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ── EXPORT SECTION ────────────────────────────────────── -->
+        <section class="export-section" aria-label="Export data">
+            <h2 class="section-title">📤 Export Data</h2>
+            <p class="export-description">
+                Download your sensor data for offline analysis in Excel, Python, MATLAB, or any data tool.
+            </p>
+            <div class="export-buttons">
+                <button class="export-btn csv-btn" id="btn-export-csv" onclick="exportCSV()" aria-label="Download sensor data as CSV file">
+                    <span class="btn-icon">📄</span>
+                    <div class="btn-content">
+                        <span class="btn-title">Export CSV</span>
+                        <span class="btn-desc">Compatible with Excel</span>
+                    </div>
+                </button>
+
+                <button class="export-btn pdf-btn" id="btn-export-pdf" onclick="exportPDF()" aria-label="Download sensor report as PDF">
+                    <span class="btn-icon">📋</span>
+                    <div class="btn-content">
+                        <span class="btn-title">Export PDF</span>
+                        <span class="btn-desc">Full report with stats</span>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         FOOTER
+    ══════════════════════════════════════════════════════════════ -->
+    <footer class="site-footer" role="contentinfo">
+        <div class="footer-content">
+            <div class="footer-left">
+                <strong>🌐 IoT Sensor Dashboard</strong>
+                <span>  Built with Flask + SQLite + Chart.js</span>
+            </div>
+            <div class="footer-right">
+                <span>System time: <strong id="footer-time">—</strong></span>
+                <span class="footer-sep">|</span>
+                <span>Readings: <strong id="footer-count">—</strong></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ── JavaScript: loaded at the END for performance ── -->
+    <!-- Loading scripts at the bottom means HTML loads and renders first,
+         so the user sees the page structure before JS runs. -->
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>
